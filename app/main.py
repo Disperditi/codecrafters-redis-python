@@ -11,7 +11,7 @@ def main():
     
     connection, _ = server_socket.accept()
     while True:
-        
+        connection.recv(1024)
         connection.sendall(b"+PONG\r\n") # wait for client
 
 
