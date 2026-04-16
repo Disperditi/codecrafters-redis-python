@@ -1,4 +1,14 @@
 import socket  # noqa: F401
+import threading
+
+
+def handle_client(connection):
+    while True:
+        data = connection.recv(1024)
+        if not data:
+            break
+        connection.sendall(b"+PONG\r\n")
+    connection.close()
 
 
 def main():
@@ -11,8 +21,8 @@ def main():
     while True:
         connection, _ = server_socket.accept()
         
-        connection.recv(1024)
-        connection.sendall(b"+PONG\r\n") # wait for client
+        thread = threading.Thread(target=handle_client, args=(connection,))
+        thread.start()
 
 
 if __name__ == "__main__":
