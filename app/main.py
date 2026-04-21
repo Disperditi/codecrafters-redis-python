@@ -39,7 +39,7 @@ def handle_client(connection):
         if not command_parts:
             continue
         command = command_parts[0].upper() if command_parts[0] else ""
-        command_parts[3][2:-1].upper()
+        print(command_parts[3][2:-1].upper())
         if command == b"PING":
             connection.sendall(b"+PONG\r\n")
         elif command == b"ECHO" and len(command_parts) > 1:
