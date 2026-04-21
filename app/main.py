@@ -4,9 +4,9 @@ import threading
 
 def parse_resp(data):
     lines = data.split(b"\r\n")
-    print("Merda")
     if lines[0].startswith(b"*"):
         # RESP Array
+        
         num_elements = int(lines[0][1:])
         elements = []
         idx = 1
@@ -43,6 +43,9 @@ def handle_client(connection):
             message = command_parts[1]
             response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
             connection.sendall(response)
+        elif command == b"SET" and len(command_parts) == 3:
+            print("ciao")
+            connection.sendall(b"+OK\r\n")
 
     connection.close()
 
