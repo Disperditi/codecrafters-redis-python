@@ -52,7 +52,8 @@ def handle_client(connection):
             if not command_parts[1]:
                 connection.sendall(b"$-1\r\n")
             if command_parts[1] in sets:
-                connection.sendall(command_parts[1])
+                message = sets[command_parts[1]]
+                connection.sendall(f"${len(message)}\r\n{message.decode()}\r\n".encode())
     connection.close()
 
 
