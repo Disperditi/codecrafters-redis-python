@@ -49,7 +49,7 @@ def handle_client(connection):
             if len(command_parts) == 3:
                 sets[command_parts[1]] = command_parts[2]
                 print(sets)
-            elif len(command_parts) == 5 and sets[command_parts[4]].upper() == "PX":
+            elif len(command_parts) == 5 and command_parts[4].upper() == "PX":
                 sets[command_parts[1]] = command_parts[2]
                 print(command_parts[5])
                 
