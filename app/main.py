@@ -47,7 +47,7 @@ def handle_client(connection):
         elif command == b"SET" and len(command_parts) == 3:
             print(command_parts[0])
             print(command_parts[1])
-            print(command_parts[1][2::-1])
+            print(command_parts[1][2:-1])
             print(command_parts[2])
             connection.sendall(b"+OK\r\n")
 
