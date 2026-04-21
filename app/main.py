@@ -56,7 +56,7 @@ def handle_client(connection):
                 del set[command_parts[1]]
             connection.sendall(b"+OK\r\n")
         elif command == b"GET" and len(command_parts) == 2:
-            if not command_parts[1]:
+            if command_parts[1] not in sets:
                 connection.sendall(b"$-1\r\n")
             elif command_parts[1] in sets:
                 message = sets[command_parts[1]]
