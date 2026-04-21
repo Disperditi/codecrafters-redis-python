@@ -39,7 +39,6 @@ def handle_client(connection):
         if not command_parts:
             continue
         command = command_parts[0].upper() if command_parts[0] else ""
-        print(command_parts[3].upper().decode())
         if command == b"PING":
             connection.sendall(b"+PONG\r\n")
         elif command == b"ECHO" and len(command_parts) > 1:
@@ -51,7 +50,7 @@ def handle_client(connection):
                 sets[command_parts[1]] = command_parts[2]
                 print(sets)
                 connection.sendall(b"+OK\r\n")
-            elif len(command_parts) == 5 and command_parts[3][2:-1].upper() == "PX":
+            elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
                 sets[command_parts[1]] = command_parts[2]
                 print(sets)
                 print(command_parts[4])
