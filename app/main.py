@@ -59,7 +59,8 @@ def handle_client(connection):
                 connection.sendall(b"$-1\r\n")
             elif command_parts[1] in sets:
                 message = sets[command_parts[1]]
-                connection.sendall(f"${len(message)}\r\n{message.decode}\r\n".encode)
+                response = f"${len(message)}\r\n{message.decode}\r\n".encode
+                connection.sendall(response)
 
     connection.close()
 
