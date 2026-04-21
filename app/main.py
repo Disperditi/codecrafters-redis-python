@@ -4,6 +4,7 @@ import threading
 
 def parse_resp(data):
     lines = data.split(b"\r\n")
+    print("Merda")
     if lines[0].startswith(b"*"):
         # RESP Array
         num_elements = int(lines[0][1:])
