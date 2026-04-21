@@ -1,6 +1,6 @@
 import socket  # noqa: F401
 import threading
-
+import asyncio
 
 def parse_resp(data):
     lines = data.split(b"\r\n")
@@ -28,7 +28,7 @@ def parse_resp(data):
     return []
 
 
-def handle_client(connection):
+async def handle_client(connection):
     sets = {}
     while True:
         data = connection.recv(1024)
@@ -44,16 +44,22 @@ def handle_client(connection):
             message = command_parts[1]
             response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
             connection.sendall(response)
-        elif command == b"SET" and len(command_parts) == 3:
-            sets[command_parts[1]] = command_parts[2]
-            print(sets)
+        elif command == b"SET" and len(command_parts) >= 3:
+            if len(command_parts) == 3:
+                sets[command_parts[1]] = command_parts[2]
+                print(sets)
+            elif len(command_parts) == 5 and sets[command_parts[4]].upper() == "PX":
+                sets[command_parts[1]] = command_parts[2]
+                await asyncio.sleep(command_parts[5] / 1000)
+                del set[command_parts[1]]
             connection.sendall(b"+OK\r\n")
         elif command == b"GET" and len(command_parts) == 2:
             if not command_parts[1]:
                 connection.sendall(b"$-1\r\n")
-            if command_parts[1] in sets:
+            elif command_parts[1] in sets:
                 message = sets[command_parts[1]]
-                connection.sendall(f"${len(message)}\r\n{message}\r\n".encode)
+                connection.sendall(f"${len(message)}\r\n{message.decode}\r\n".encode)
+
     connection.close()
 
 
