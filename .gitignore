@@ -5,7 +5,7 @@ __pycache__/
 
 # C extensions
 *.so
-
+test runs.py
 # Distribution / packaging
 .Python
 build/
