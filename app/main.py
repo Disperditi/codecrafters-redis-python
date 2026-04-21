@@ -29,6 +29,7 @@ def parse_resp(data):
 
 
 def handle_client(connection):
+    SETS = {}
     while True:
         data = connection.recv(1024)
         if not data:
@@ -45,7 +46,7 @@ def handle_client(connection):
             connection.sendall(response)
         elif command == b"SET" and len(command_parts) == 3:
             print(command_parts[0])
-            print(command_parts[1])
+            print(command_parts[2::-1])
             print(command_parts[2])
             connection.sendall(b"+OK\r\n")
 
