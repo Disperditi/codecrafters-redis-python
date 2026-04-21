@@ -50,7 +50,7 @@ def handle_client(connection):
                 sets[command_parts[1]] = command_parts[2]
                 print(sets)
                 connection.sendall(b"+OK\r\n")
-            elif len(command_parts) == 5 and command_parts[3].upper() == "PX":
+            elif len(command_parts) == 5 and command_parts[3][2:-1].upper() == "PX":
                 sets[command_parts[1]] = command_parts[2]
                 print(sets)
                 print(command_parts[4])
