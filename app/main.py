@@ -49,12 +49,13 @@ def handle_client(connection):
             if len(command_parts) == 3:
                 sets[command_parts[1]] = command_parts[2]
                 print(sets)
+                connection.sendall(b"+OK\r\n")
             elif len(command_parts) == 5 and command_parts[4].upper() == "PX":
                 sets[command_parts[1]] = command_parts[2]
+                print(sets)
                 print(command_parts[5])
-                
-                
-            connection.sendall(b"+OK\r\n")
+                connection.sendall(b"+OK\r\n")                               
+            
         elif command == b"GET" and len(command_parts) == 2:
             if command_parts[1] not in sets:
                 connection.sendall(b"$-1\r\n")
