@@ -1,6 +1,7 @@
 import socket  # noqa: F401
 import threading
 import asyncio
+import time
 
 def parse_resp(data):
     lines = data.split(b"\r\n")
@@ -50,6 +51,7 @@ async def handle_client(connection):
                 print(sets)
             elif len(command_parts) == 5 and sets[command_parts[4]].upper() == "PX":
                 sets[command_parts[1]] = command_parts[2]
+                print(command_parts[5])
                 await asyncio.sleep(command_parts[5] / 1000)
                 del set[command_parts[1]]
             connection.sendall(b"+OK\r\n")
