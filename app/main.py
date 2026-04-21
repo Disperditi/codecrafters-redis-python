@@ -45,7 +45,7 @@ def handle_client(connection):
             response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
             connection.sendall(response)
         elif command == b"SET" and len(command_parts) == 3:
-            sets[command_parts[1]] = command_parts[1]
+            sets[command_parts[1]] = command_parts[2]
             print(sets)
             connection.sendall(b"+OK\r\n")
 
