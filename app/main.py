@@ -83,7 +83,7 @@ async def main():
 
     while True:
         connection, _ = server_socket.accept()
-        handle_client = await handle_client
+        handle_client = await handle_client(connection)
         thread = threading.Thread(target=handle_client, args=(connection,))
         thread.start()
 
