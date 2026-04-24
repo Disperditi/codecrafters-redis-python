@@ -29,7 +29,7 @@ def parse_resp(data):
     return []
 
 
-def handle_client(connection):
+async def handle_client(connection):
     sets = {}
     while True:
         data = connection.recv(1024)
@@ -52,7 +52,8 @@ def handle_client(connection):
                 connection.sendall(b"+OK\r\n")
             elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
                 sets[command_parts[1]] = command_parts[2]
-                connection.sendall(b"+OK\r\n")                               
+                connection.sendall(b"+OK\r\n")
+                await asyncio.sleep(command_parts[4].decode() / 1000)                               
             
         elif command == b"GET" and len(command_parts) == 2:
             if command_parts[1] not in sets:
@@ -76,4 +77,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
