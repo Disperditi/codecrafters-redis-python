@@ -32,7 +32,7 @@ def parse_resp(data):
     return []
 
 
-async def setcommand(connection, command_parts):
+def setcommand(connection, command_parts):
     if len(command_parts) == 3:
         sets[command_parts[1]] = command_parts[2]
         print(sets)
@@ -42,7 +42,7 @@ async def setcommand(connection, command_parts):
         print(sets)
 
 
-async def handle_client(connection):
+def handle_client(connection):
     
     while True:
         data = connection.recv(1024)
