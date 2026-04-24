@@ -3,6 +3,9 @@ import threading
 import asyncio
 import time
 
+
+sets = {}
+
 def parse_resp(data):
     lines = data.split(b"\r\n")
     if lines[0].startswith(b"*"):
@@ -29,8 +32,18 @@ def parse_resp(data):
     return []
 
 
+async def setcommand(connection, command_parts):
+    if len(command_parts) == 3:
+        sets[command_parts[1]] = command_parts[2]
+        print(sets)
+        connection.sendall(b"+OK\r\n")
+    elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
+        sets[command_parts[1]] = command_parts[2]
+        print(sets)
+
+
 async def handle_client(connection):
-    sets = {}
+    
     while True:
         data = connection.recv(1024)
         if not data:
@@ -45,15 +58,8 @@ async def handle_client(connection):
             message = command_parts[1]
             response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
             connection.sendall(response)
-        elif command == b"SET" and len(command_parts) >= 3:
-            if len(command_parts) == 3:
-                sets[command_parts[1]] = command_parts[2]
-                print(sets)
-                connection.sendall(b"+OK\r\n")
-            elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
-                sets[command_parts[1]] = command_parts[2]
-                connection.sendall(b"+OK\r\n")
-                await asyncio.sleep(command_parts[4].decode() / 1000)                               
+        elif command == b"SET":
+            setcommand(connection, command_parts)
             
         elif command == b"GET" and len(command_parts) == 2:
             if command_parts[1] not in sets:
