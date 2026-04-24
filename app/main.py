@@ -32,7 +32,7 @@ def parse_resp(data):
     return []
 
 
-def setcommand(connection, command_parts):
+async def setcommand(connection, command_parts):
     if len(command_parts) == 3:
         sets[command_parts[1]] = command_parts[2]
         print(sets)
@@ -41,10 +41,11 @@ def setcommand(connection, command_parts):
         sets[command_parts[1]] = command_parts[2]
         print(sets)
         connection.sendall(b"+OK\r\n")
-        print(int(command_parts[4].decode()))
+        sleeptime = int(command_parts[4].decode())
+        await asyncio.sleep(sleeptime / 1000)
 
 
-def handle_client(connection):
+async def handle_client(connection):
     
     while True:
         data = connection.recv(1024)
@@ -61,7 +62,10 @@ def handle_client(connection):
             response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
             connection.sendall(response)
         elif command == b"SET":
-            setcommand(connection, command_parts)
+            task = asyncio.create_task(setcommand(connection, command_parts))
+
+            result = await task
+            print(result)
             
         elif command == b"GET" and len(command_parts) == 2:
             if command_parts[1] not in sets:
