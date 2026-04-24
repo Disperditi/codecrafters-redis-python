@@ -41,6 +41,7 @@ def setcommand(connection, command_parts):
         sets[command_parts[1]] = command_parts[2]
         print(sets)
         connection.sendall(b"+OK\r\n")
+        print(command_parts[4])
 
 
 def handle_client(connection):
