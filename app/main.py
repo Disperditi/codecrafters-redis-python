@@ -40,6 +40,7 @@ def setcommand(connection, command_parts):
     elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
         sets[command_parts[1]] = command_parts[2]
         print(sets)
+        connection.sendall(b"+OK\r\n")
 
 
 def handle_client(connection):
