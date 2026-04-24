@@ -42,7 +42,7 @@ async def setcommand(connection, command_parts):
         print(sets)
         connection.sendall(b"+OK\r\n")
         sleeptime = int(command_parts[4].decode())
-        await asyncio.sleep(sleeptime)
+        await asyncio.sleep(sleeptime / 1000)
         del sets[command_parts[1]]
 
 
@@ -66,7 +66,7 @@ async def handle_client(connection):
             task = asyncio.create_task(setcommand(connection, command_parts))
 
             result = await task
-            
+            print(result)
             
         elif command == b"GET" and len(command_parts) == 2:
             if command_parts[1] not in sets:
