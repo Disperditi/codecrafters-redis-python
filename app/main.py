@@ -42,7 +42,7 @@ async def setcommand(connection, command_parts):
         print(sets)
         connection.sendall(b"+OK\r\n")
         sleeptime = int(command_parts[4].decode())
-        await asyncio.sleep(sleeptime / 1000)
+        await asyncio.sleep(sleeptime)
         del sets[command_parts[1]]
 
 
