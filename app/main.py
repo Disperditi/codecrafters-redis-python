@@ -37,12 +37,12 @@ def handledeletekey(time, type, key):
     print(type)
     print(key)
     print(time)
-    if type == "PX":
-        time.sleep(time / 1000)
-        del sets[key]
-        print(sets)
-    else:
-        pass
+    
+    time.sleep(time / 1000)
+    del sets[key]
+    print(sets)
+    
+    
     
 
 
