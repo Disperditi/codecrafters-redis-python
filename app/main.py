@@ -4,6 +4,8 @@ import time
 
 
 sets = {}
+lists = {}
+
 
 def parse_resp(data):
     lines = data.split(b"\r\n")
@@ -33,16 +35,20 @@ def parse_resp(data):
 
 def handledeletekey(sleeptime, type, key):
     sleeptime = int(sleeptime.decode())
-    try:
+    if type == "PX":
         time.sleep(sleeptime / 1000)
+        try:
+            del sets[key]
+        except:
+            print("Key does not exist already")
+    else:
+        time.sleep(sleeptime)
+    try:
         del sets[key]
     except:
         print("Key does not exist already")
     
     
-    
-
-
 def handle_client(connection):
     while True:
         data = connection.recv(1024)
@@ -52,12 +58,15 @@ def handle_client(connection):
         if not command_parts:
             continue
         command = command_parts[0].upper() if command_parts[0] else ""
+
         if command == b"PING":
             connection.sendall(b"+PONG\r\n")
+
         elif command == b"ECHO" and len(command_parts) > 1:
             message = command_parts[1]
             response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
             connection.sendall(response)
+
         elif command == b"SET":
             if len(command_parts) == 3:
                 print("Set senza Timer")
@@ -72,9 +81,7 @@ def handle_client(connection):
                     daemon=True,
                 )
                 DeleteThread.start()
-                connection.sendall(b"+OK\r\n")
-                
-            
+                connection.sendall(b"+OK\r\n")          
 
         elif command == b"GET" and len(command_parts) == 2:
             if command_parts[1] not in sets:
@@ -83,6 +90,11 @@ def handle_client(connection):
                 message = sets[command_parts[1]]
                 response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
                 connection.sendall(response)
+
+        elif command == b"RPUSH":
+            lists[command_parts[1]] = [command_parts[2]]
+            response = f":{len(lists[command_parts[1]])}\r\n"    
+            connection.sendall(response)
 
     connection.close()
 
