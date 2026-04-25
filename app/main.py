@@ -32,7 +32,12 @@ def parse_resp(data):
 
 
 def handledeletekey(time, type, key):
-    print(time, type, key)
+    if type == "PX":
+        time.sleep(int(time.decode()) / 1000)
+        del sets(key)
+    else:
+        pass
+    
 
 
 def handle_client(connection):
