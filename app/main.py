@@ -3,127 +3,102 @@ import threading
 import time
 
 
-memDict = {}
+sets = {}
+
+def parse_resp(data):
+    lines = data.split(b"\r\n")
+    if lines[0].startswith(b"*"):
+        # RESP Array
+        
+        num_elements = int(lines[0][1:])
+        elements = []
+        idx = 1
+        for _ in range(num_elements):
+            if idx >= len(lines):
+                break
+            if lines[idx].startswith(b"$"):
+                length = int(lines[idx][1:])
+                if length == -1:
+                    elements.append(None)
+                    idx += 2
+                else:
+                    elements.append(lines[idx + 1])
+                    idx += 2
+            else:
+                elements.append(lines[idx])
+                idx += 1
+        return elements
+    return []
 
 
-def handleKeyDelete(expiration_time, expiration_type, key):
-    global memDict
-    # current_time = time.time()
-    if "PX" == expiration_type:
-        time.sleep(expiration_time / 1000)
-    else:
-        time.sleep(expiration_time)
+def handledeletekey(sleeptime, type, key):
+    sleeptime = sleeptime.decode()
+    print(sets)
+    print(type)
+    print(key)
+    print(sleeptime)
+    
     try:
-        del memDict[key]
+        del sets[key]
+        print(sets)
     except:
         print("Key does not exist already")
-    return
+    
+    
+    
 
 
-def handleClient(connec, addr):
-    print(f"Connected with {addr}")
-    global memDict
-    # GET command and SET COMMAND
-    # Assuming only getting the   SET foo bar -- *3\r\n$3\r\nSET\$3\r\nfoo\r\n$3\r\nbar\r\n
-    # data milega bytes stream
-    # data decode -> string
-    # *2\r\n$3\r\nGET\r\n$3\r\nfoo\r\n
-    # ['*3','3',SET,$3,foo,$3,bar,$2, PX,, $4,1000]
-    # 0,     1,   2 ,3 ,4, 5 ,6,   7,  8 ,9,10
+def handle_client(connection):
+    while True:
+        data = connection.recv(1024)
+        if not data:
+            break
+        command_parts = parse_resp(data)
+        if not command_parts:
+            continue
+        command = command_parts[0].upper() if command_parts[0] else ""
+        if command == b"PING":
+            connection.sendall(b"+PONG\r\n")
+        elif command == b"ECHO" and len(command_parts) > 1:
+            message = command_parts[1]
+            response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
+            connection.sendall(response)
+        elif command == b"SET":
+            if len(command_parts) == 3:
+                print("Set senza Timer")
+                sets[command_parts[1]] = command_parts[2]
+                connection.sendall(b"+OK\r\n")
+            elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
+                print("Set con Timer")
+                sets[command_parts[1]] = command_parts[2]
+                DeleteThread = threading.Thread(
+                    target=handledeletekey,
+                    args=(command_parts[4], "PX", command_parts[1]),
+                    daemon=True,
+                )
+                DeleteThread.start()
+                connection.sendall(b"+OK\r\n")
+                
+            
 
-    try:
-        while True:
-            data = connec.recv(1024)
-            if not data:
-                break
-            resp = b"-ERR unknown command\r\n"
-            decodedData = data.decode()
-            parsedArray = decodedData.split("\r\n")
-            cmd = parsedArray[2].strip().upper()
+        elif command == b"GET" and len(command_parts) == 2:
+            if command_parts[1] not in sets:
+                connection.sendall(b"$-1\r\n")
+            elif command_parts[1] in sets:
+                message = sets[command_parts[1]]
+                response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
+                connection.sendall(response)
 
-            if "SET" == cmd:
-                parsedArray = decodedData.split("\r\n")
-
-                key = parsedArray[4].strip()
-                print(key)
-
-                value = parsedArray[6].strip()
-
-                # assuming px or ex present
-                if len(parsedArray) >= 11:
-                    command_expiry = parsedArray[8].strip().upper()
-
-                    if "PX" == command_expiry or "EX" == command_expiry:
-                        expiration_time = int(parsedArray[10].strip())
-                        if "EX" == command_expiry:
-                            print("")
-                            expiration_type = "EX"
-                            deletionThread = threading.Thread(
-                                target=handleKeyDelete,
-                                args=(expiration_time, expiration_type, key),
-                                daemon=True,
-                            )
-                            # delete the key pair
-                            deletionThread.start()
-
-                        elif "PX" == command_expiry:
-                            print("")
-                            expiration_type = "PX"
-
-                            deletionThread = threading.Thread(
-                                target=handleKeyDelete,
-                                args=(expiration_time, expiration_type, key),
-                                daemon=True,
-                            )
-                            deletionThread.start()
-
-                            # delete after the miliseconds
-                print(value)
-                memDict[key] = value
-                resp = b"+OK\r\n"
-
-            elif "GET" == cmd:
-                key = parsedArray[4].strip()
-                if key not in memDict:
-                    resp = b"$-1\r\n"
-                else:
-                    value = memDict[key]
-                    resp = (
-                        b"$"
-                        + str(len(value)).encode()
-                        + b"\r\n"
-                        + str(value).encode()
-                        + b"\r\n"
-                    )
-
-            elif "PING" == cmd:
-                resp = b"+PONG\r\n"
-            elif "ECHO" == cmd:
-                string_to_be_returned = parsedArray[4].strip()
-                print(string_to_be_returned)
-                response = string_to_be_returned.encode("utf-8")
-
-                resp = b"$" + str(len(response)).encode() + b"\r\n" + response + b"\r\n"
-
-            print(resp)
-            connec.sendall(resp)
-    finally:
-        connec.close()
-        print(f"Connnection is closed")
+    connection.close()
 
 
 def main():
-    print("Logs from your program will appear here!")
-
     server_socket = socket.create_server(("localhost", 6379), reuse_port=True)
-
     while True:
-        connec, addr = server_socket.accept()
-        thread = threading.Thread(target=handleClient, args=(connec, addr), daemon=True)
+        connection, _ = server_socket.accept()
+        thread = threading.Thread(target=handle_client, args=(connection,))
         thread.start()
 
-
-# use try except for more error handling
 
 if __name__ == "__main__":
     main()
