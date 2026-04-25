@@ -94,7 +94,7 @@ def handle_client(connection):
         elif command == b"RPUSH":
             print(command_parts[1])
             listname = command_parts[1]
-            if not lists[listname]:
+            if listname not in lists:
                 lists[listname] = []
             append_elements = command_parts[2:]
             lists[listname] + append_elements
