@@ -33,11 +33,9 @@ def parse_resp(data):
 
 def handledeletekey(sleeptime, type, key):
     sleeptime = int(sleeptime.decode())
-    
     try:
         time.sleep(sleeptime / 1000)
         del sets[key]
-        print(sets)
     except:
         print("Key does not exist already")
     
