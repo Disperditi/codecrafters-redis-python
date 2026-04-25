@@ -69,7 +69,8 @@ def handle_client(connection):
                 connection.sendall(b"+OK\r\n")
                 DeleteThread = threading.Thread(
                     target=handledeletekey,
-                    args=(command_parts[4], command_parts[3].upper().decode(), command_parts[1])
+                    args=(command_parts[4], command_parts[3].upper().decode(), command_parts[1]),
+                    daemon=True,
                 )
                 DeleteThread.start()
             
