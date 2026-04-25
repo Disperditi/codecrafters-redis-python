@@ -92,6 +92,7 @@ def handle_client(connection):
                 connection.sendall(response)
 
         elif command == b"RPUSH":
+            print(command_parts[1])
             listname = command_parts[1]
             if not lists[listname]:
                 lists[listname] = []
