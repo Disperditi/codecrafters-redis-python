@@ -71,6 +71,7 @@ def handle_client(connection):
                     target=handledeletekey,
                     args=(command_parts[4], command_parts[3].upper().decode(), command_parts[1])
                 )
+                DeleteThread.start()
             
 
         elif command == b"GET" and len(command_parts) == 2:
