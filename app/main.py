@@ -38,9 +38,10 @@ def handledeletekey(sleeptime, type, key):
     print(key)
     print(sleeptime)
     
-    time.sleep(sleeptime / 1000)
-    del sets[key]
-    print(sets)
+    try:
+        del sets[key]
+    except:
+        print("Key does not exist already")
     
     
     
