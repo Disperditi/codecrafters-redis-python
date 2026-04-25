@@ -32,7 +32,7 @@ def parse_resp(data):
 
 
 def handledeletekey(time, type, key):
-    time = int(time.decode())
+    time = time.decode()
     print(sets)
     print(type)
     print(key)
