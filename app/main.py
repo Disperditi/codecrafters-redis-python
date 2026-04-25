@@ -32,9 +32,11 @@ def parse_resp(data):
 
 
 def handledeletekey(time, type, key):
+    print(sets)
     if type == "PX":
         time.sleep(int(time.decode()) / 1000)
         del sets[key]
+        print(sets)
     else:
         pass
     
@@ -66,8 +68,7 @@ def handle_client(connection):
                 connection.sendall(b"+OK\r\n")
                 DeleteThread = threading.Thread(
                     target=handledeletekey,
-                    args=(command_parts[4], command_parts[3].upper().decode(), command_parts[1]),
-                    daemon=True
+                    args=(command_parts[4], command_parts[3].upper().decode(), command_parts[1])
                 )
             
 
