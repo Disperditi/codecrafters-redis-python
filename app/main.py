@@ -72,12 +72,12 @@ def handle_client(connection):
                 print("Set senza Timer")
                 sets[command_parts[1]] = command_parts[2]
                 connection.sendall(b"+OK\r\n")
-            elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
+            elif len(command_parts) == 5 and (command_parts[3].upper().decode() == "PX" or command_parts[3].upper().decode() == "EX"):
                 print("Set con Timer")
                 sets[command_parts[1]] = command_parts[2]
                 DeleteThread = threading.Thread(
                     target=handledeletekey,
-                    args=(command_parts[4], "PX", command_parts[1]),
+                    args=(command_parts[4], command_parts[3].upper().decode(), command_parts[1]),
                     daemon=True,
                 )
                 DeleteThread.start()
@@ -92,9 +92,16 @@ def handle_client(connection):
                 connection.sendall(response)
 
         elif command == b"RPUSH":
-            lists[command_parts[1]] = [command_parts[2]]
-            response = f":{len(lists[command_parts[1]])}\r\n".encode() 
+            listname = command_parts[1]
+            if not lists[listname]:
+                lists[listname] = []
+            append_elements = command_parts[2:]
+            lists[listname] + append_elements
+            print(lists)    
+        
+            response = f":{len(lists[listname])}\r\n".encode() 
             connection.sendall(response)
+
 
     connection.close()
 
