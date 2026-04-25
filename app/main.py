@@ -93,7 +93,7 @@ def handle_client(connection):
 
         elif command == b"RPUSH":
             lists[command_parts[1]] = [command_parts[2]]
-            response = f":{len(lists[command_parts[1]])}\r\n"    
+            response = f":{len(lists[command_parts[1]])}\r\n".encode() 
             connection.sendall(response)
 
     connection.close()
