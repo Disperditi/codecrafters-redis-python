@@ -97,6 +97,7 @@ def handle_client(connection):
             if listname not in lists:
                 lists[listname] = []
             append_elements = command_parts[2:]
+            print(append_elements)
             lists[listname] + append_elements
             print(lists)    
         
