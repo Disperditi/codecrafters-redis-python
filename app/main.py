@@ -63,10 +63,11 @@ def handle_client(connection):
             connection.sendall(response)
         elif command == b"SET":
             if len(command_parts) == 3:
+                print("Set senza Timer")
                 sets[command_parts[1]] = command_parts[2]
-                print(sets)
                 connection.sendall(b"+OK\r\n")
             elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
+                print("Set con Timer")
                 DeleteThread = threading.Thread(
                     target=handledeletekey,
                     args=(command_parts[4], "PX", command_parts[1]),
