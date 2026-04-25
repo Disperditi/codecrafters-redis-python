@@ -75,8 +75,6 @@ def handle_client(connection):
                     daemon=True,
                 )
                 DeleteThread.start()
-                
-                print(sets)
                 connection.sendall(b"+OK\r\n")
                 
             
