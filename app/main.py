@@ -38,7 +38,7 @@ def handledeletekey(time, type, key):
     print(key)
     print(time)
     
-    time.sleep(time / 1000)
+    time.sleep(7)
     del sets[key]
     print(sets)
     
