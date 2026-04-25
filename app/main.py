@@ -1,6 +1,5 @@
 import socket  # noqa: F401
 import threading
-import asyncio
 import time
 
 
@@ -32,22 +31,11 @@ def parse_resp(data):
     return []
 
 
-async def setcommand(connection, command_parts):
-    if len(command_parts) == 3:
-        sets[command_parts[1]] = command_parts[2]
-        print(sets)
-        connection.sendall(b"+OK\r\n")
-    elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
-        sets[command_parts[1]] = command_parts[2]
-        print(sets)
-        connection.sendall(b"+OK\r\n")
-        sleeptime = int(command_parts[4].decode())
-        await asyncio.sleep(sleeptime / 1000)
-        del sets[command_parts[1]]
+def handledeletekey(time, type, key):
+    print(time, type, key)
 
 
-async def handle_client(connection):
-    
+def handle_client(connection):
     while True:
         data = connection.recv(1024)
         if not data:
@@ -63,11 +51,17 @@ async def handle_client(connection):
             response = f"${len(message)}\r\n{message.decode()}\r\n".encode()
             connection.sendall(response)
         elif command == b"SET":
-            task = asyncio.create_task(setcommand(connection, command_parts))
-
-            result = await task
-            print(result)
+            if len(command_parts) == 3:
+                sets[command_parts[1]] = command_parts[2]
+                print(sets)
+                connection.sendall(b"+OK\r\n")
+            elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
+                sets[command_parts[1]] = command_parts[2]
+                print(sets)
+                connection.sendall(b"+OK\r\n")
+                handledeletekey(command_parts[4], command_parts[3].upper().decode(), command_parts[1])
             
+
         elif command == b"GET" and len(command_parts) == 2:
             if command_parts[1] not in sets:
                 connection.sendall(b"$-1\r\n")
@@ -79,13 +73,10 @@ async def handle_client(connection):
     connection.close()
 
 
-async def main():
+def main():
     server_socket = socket.create_server(("localhost", 6379), reuse_port=True)
-
     while True:
         connection, _ = server_socket.accept()
-        task = handle_client(connection)
-        result = await task
         thread = threading.Thread(target=handle_client, args=(connection,))
         thread.start()
 
