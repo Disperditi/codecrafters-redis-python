@@ -98,7 +98,7 @@ def handle_client(connection):
                 lists[listname] = []
             append_elements = command_parts[2:]
             print(append_elements)
-            lists[listname] + append_elements
+            lists[listname].extend(append_elements)
             print(lists)    
         
             response = f":{len(lists[listname])}\r\n".encode() 
