@@ -32,13 +32,10 @@ def parse_resp(data):
 
 
 def handledeletekey(sleeptime, type, key):
-    sleeptime = sleeptime.decode()
-    print(sets)
-    print(type)
-    print(key)
-    print(sleeptime)
+    sleeptime = int(sleeptime.decode())
     
     try:
+        time.sleep(sleeptime / 1000)
         del sets[key]
         print(sets)
     except:
