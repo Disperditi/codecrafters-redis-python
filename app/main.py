@@ -31,14 +31,14 @@ def parse_resp(data):
     return []
 
 
-def handledeletekey(time, type, key):
-    time = time.decode()
+def handledeletekey(sleeptime, type, key):
+    sleeptime = sleeptime.decode()
     print(sets)
     print(type)
     print(key)
-    print(time)
+    print(sleeptime)
     
-    time.sleep(7)
+    time.sleep(sleeptime / 1000)
     del sets[key]
     print(sets)
     
