@@ -68,13 +68,14 @@ def handle_client(connection):
                 connection.sendall(b"+OK\r\n")
             elif len(command_parts) == 5 and command_parts[3].upper().decode() == "PX":
                 print("Set con Timer")
+                sets[command_parts[1]] = command_parts[2]
                 DeleteThread = threading.Thread(
                     target=handledeletekey,
                     args=(command_parts[4], "PX", command_parts[1]),
                     daemon=True,
                 )
                 DeleteThread.start()
-                sets[command_parts[1]] = command_parts[2]
+                
                 print(sets)
                 connection.sendall(b"+OK\r\n")
                 
