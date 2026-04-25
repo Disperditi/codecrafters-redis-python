@@ -32,11 +32,13 @@ def parse_resp(data):
 
 
 def handledeletekey(time, type, key):
+    time = int(time.decode())
     print(sets)
     print(type)
     print(key)
+    print(time)
     if type == "PX":
-        time.sleep(int(time.decode()) / 1000)
+        time.sleep(time / 1000)
         del sets[key]
         print(sets)
     else:
