@@ -144,7 +144,7 @@ def handle_client(connection):
             pops = int(command_parts[2].decode())
             if listname not in lists or lists[listname] == []:
                 connection.sendall(b"$-1\r\n")
-            if len(command_parts) == 3:
+            elif len(command_parts) == 3:
                 removed_item = lists[listname][0:pops]
                 lists[listname] = lists[listname][pops:]
                 response = f"*{len(removed_item)}\r\n"
