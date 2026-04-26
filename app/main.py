@@ -69,11 +69,9 @@ def handle_client(connection):
 
         elif command == b"SET":
             if len(command_parts) == 3:
-                print("Set senza Timer")
                 sets[command_parts[1]] = command_parts[2]
                 connection.sendall(b"+OK\r\n")
             elif len(command_parts) == 5 and (command_parts[3].upper().decode() == "PX" or command_parts[3].upper().decode() == "EX"):
-                print("Set con Timer")
                 sets[command_parts[1]] = command_parts[2]
                 DeleteThread = threading.Thread(
                     target=handledeletekey,
@@ -92,18 +90,34 @@ def handle_client(connection):
                 connection.sendall(response)
 
         elif command == b"RPUSH":
-            print(command_parts[1])
             listname = command_parts[1]
             if listname not in lists:
-                lists[listname] = []
+                lists[listname] = []            
             append_elements = command_parts[2:]
             print(append_elements)
             lists[listname].extend(append_elements)
-            print(lists)    
-        
             response = f":{len(lists[listname])}\r\n".encode() 
             connection.sendall(response)
 
+        elif command == b"LRANGE":
+                
+                listname = command_parts[1]
+                print(lists[listname])
+                startindex = int(command_parts[2].decode())
+                stopindex = int(command_parts[3].decode())
+                lenght = startindex - stopindex + 1
+                reponse = f"{lenght}\r\n"
+                if startindex >= len(lists[listname]):
+                    connection.sendall(b"*0\r\n")
+                elif stopindex >= len(lists[listname]):
+                    pass
+                elif startindex > stopindex:
+                    connection.sendall(b"*0\r\n")
+                else:
+                    pass
+
+
+            
 
     connection.close()
 
