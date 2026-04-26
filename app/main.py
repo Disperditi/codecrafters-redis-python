@@ -141,7 +141,7 @@ def handle_client(connection):
 
         elif command == b"LPOP":
             listname = command_parts[1]
-            pops = int(command_parts[3].decode())
+            pops = int(command_parts[2].decode())
             if listname not in lists or lists[listname] == []:
                 connection.sendall(b"$-1\r\n")
             if len(command_parts) == 3:
