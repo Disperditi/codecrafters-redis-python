@@ -136,9 +136,16 @@ def handle_client(connection):
             listname = command_parts[1]
             if listname not in lists:
                 connection.sendall(b":0\r\n") 
-            connection.sendall(f":{len(lists[listname])}\r\n".encode())
+            else:
+                connection.sendall(f":{len(lists[listname])}\r\n".encode())
 
-            
+        elif command == b"LPOP":
+            listname = command_parts[1]
+            if listname not in lists or lists[listname] == []:
+                connection.sendall(b"$-1\r\n")
+            else:
+                removed_item = lists[listname].pop(0)
+                connection.sendall(f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
 
     connection.close()
 
