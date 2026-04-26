@@ -126,7 +126,7 @@ def handle_client(connection):
             listname = command_parts[1]
             if listname not in lists:
                 lists[listname] = []            
-            append_elements = command_parts[2::-1]
+            append_elements = command_parts[3::-1]
             print(append_elements)
             response = f":{len(lists[listname])}\r\n".encode() 
             connection.sendall(response)
