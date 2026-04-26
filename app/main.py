@@ -132,6 +132,12 @@ def handle_client(connection):
             response = f":{len(lists[listname])}\r\n".encode() 
             connection.sendall(response)
 
+        elif command == b"LLEN":
+            listname = command_parts[1]
+            if listname not in lists:
+                connection.sendall(b":0\r\n") 
+            connection.sendall(f":{len(lists[listname])}\r\n".encode())
+
             
 
     connection.close()
