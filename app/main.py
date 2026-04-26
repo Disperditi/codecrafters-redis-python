@@ -119,6 +119,7 @@ def handle_client(connection):
                 for item in lists[listname]:
                     item = item.decode()
                     response += f"${len(item)}\r\n{item}\r\n"
+                print(response)
                 connection.sendall(response.encode())
 
             
