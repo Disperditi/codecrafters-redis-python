@@ -133,7 +133,8 @@ def handle_client(connection):
             append_elements = command_parts[2:]
             print(append_elements)
             lists[listname] = append_elements.extend(lists[listname])
-            response = f":{len(lists[listname])}\r\n".encode() 
+            print(lists)
+            response = f":{len(lists[listname])}\r\n".encode()
             connection.sendall(response)
 
             
