@@ -126,6 +126,16 @@ def handle_client(connection):
                 response = response.encode()
                 connection.sendall(response)
 
+        elif command == b"LPUSH":
+            listname = command_parts[1]
+            if listname not in lists:
+                lists[listname] = []            
+            append_elements = command_parts[2:]
+            print(append_elements)
+            lists[listname] = append_elements.extend(lists[listname])
+            response = f":{len(lists[listname])}\r\n".encode() 
+            connection.sendall(response)
+
             
 
     connection.close()
