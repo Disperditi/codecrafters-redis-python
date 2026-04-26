@@ -118,6 +118,8 @@ def handle_client(connection):
                     item = item.decode()
                     response += f"${len(item)}\r\n{item}\r\n"
                 print(response)
+                response = response.encode()
+                print(response)
                 connection.sendall(response)
 
             
