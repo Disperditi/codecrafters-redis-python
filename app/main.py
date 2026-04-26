@@ -149,7 +149,7 @@ def handle_client(connection):
                 lists[listname] = lists[listname][pops:]
                 response = f"*{len(removed_item)}\r\n"
                 for item in removed_item:
-                    response += f"${len(item)}\r\n{item}\r\n"
+                    response += f"${len(item.decode())}\r\n{item.decode()}\r\n"
                 connection.sendall(response.encode())
             else:
                 removed_item = lists[listname].pop(0)
