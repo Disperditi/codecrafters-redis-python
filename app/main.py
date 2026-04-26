@@ -105,7 +105,7 @@ def handle_client(connection):
                 connection.sendall(b"*0\r\n")
             startindex = int(command_parts[2].decode())
             stopindex = int(command_parts[3].decode())
-            if startindex >= len(lists[listname]) or startindex > stopindex:
+            if startindex >= len(lists[listname]) or (startindex > stopindex and stopindex > 0):
                 connection.sendall(b"*0\r\n")
             elif startindex < 0 or stopindex < 0:
                 print("Con un negative")
