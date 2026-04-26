@@ -105,7 +105,7 @@ def handle_client(connection):
                 connection.sendall(b"*0\r\n")
             startindex = int(command_parts[2].decode())
             stopindex = int(command_parts[3].decode()) + 1
-            if startindex >= len(lists[listname]) or startindex > stopindex:
+            if startindex >= len(lists[listname]) or (startindex >= 0 and startindex > stopindex):
                 connection.sendall(b"*0\r\n")
             else:
                 if abs(startindex) > len(lists[listname]):
