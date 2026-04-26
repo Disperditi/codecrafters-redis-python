@@ -113,7 +113,9 @@ def handle_client(connection):
                 for item in lists[listname][startindex:None if stopindex == -1 or abs(stopindex) > len(lists[listname]) else stopindex + 1]:             
                     item = item.decode()
                     response += f"${len(item)}\r\n{item}\r\n"
+                print(response)
                 response = response.encode()
+                print(response)
                 connection.sendall(response)
             else:
                 print("Senza negative")
