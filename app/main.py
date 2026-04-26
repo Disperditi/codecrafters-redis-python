@@ -108,17 +108,13 @@ def handle_client(connection):
             if startindex >= len(lists[listname]) or (startindex > stopindex and stopindex > 0):
                 connection.sendall(b"*0\r\n")
             elif startindex < 0 or stopindex < 0:
-                print("Con un negative")
                 response = f"*{len(lists[listname][startindex:None if stopindex == -1 or abs(stopindex) > len(lists[listname]) else stopindex + 1])}\r\n"
                 for item in lists[listname][startindex:None if stopindex == -1 or abs(stopindex) > len(lists[listname]) else stopindex + 1]:             
                     item = item.decode()
                     response += f"${len(item)}\r\n{item}\r\n"
-                print(response)
                 response = response.encode()
-                print(response)
                 connection.sendall(response)
             else:
-                print("Senza negative")
                 response = f"*{len(lists[listname][startindex:None if stopindex >= len(lists[listname]) else stopindex + 1])}\r\n"
                 for item in lists[listname][startindex:None if stopindex >= len(lists[listname]) else stopindex + 1]:                
                     item = item.decode()
@@ -130,9 +126,8 @@ def handle_client(connection):
             listname = command_parts[1]
             if listname not in lists:
                 lists[listname] = []            
-            append_elements = command_parts[2:]
+            append_elements = command_parts[2::-1]
             print(append_elements)
-            lists[listname].extend(append_elements)
             response = f":{len(lists[listname])}\r\n".encode() 
             connection.sendall(response)
 
