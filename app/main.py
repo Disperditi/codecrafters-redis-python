@@ -100,25 +100,26 @@ def handle_client(connection):
             connection.sendall(response)
 
         elif command == b"LRANGE":
-                listname = command_parts[1]
-                if listname not in lists:
-                    connection.sendall(b"*0\r\n")
-                print(lists[listname])
-                startindex = int(command_parts[2].decode())
-                stopindex = int(command_parts[3].decode())
-                lenght = startindex - stopindex + 1
-                response = f"{lenght}\r\n"
-                if startindex >= len(lists[listname]):
-                    connection.sendall(b"*0\r\n")
-                elif stopindex >= len(lists[listname]):
-                    pass
-                elif startindex > stopindex:
-                    connection.sendall(b"*0\r\n")
-                else:
-                    for item in lists[listname]:
-                        item = item.decode()
-                        response += f"${len(item)}\r\n{item}\r\n"
-                    connection.sendall(response.encode())
+            print("Sto funzionando")
+            listname = command_parts[1]
+            if listname not in lists:
+                connection.sendall(b"*0\r\n")
+            print(lists[listname])
+            startindex = int(command_parts[2].decode())
+            stopindex = int(command_parts[3].decode())
+            lenght = startindex - stopindex + 1
+            response = f"{lenght}\r\n"
+            if startindex >= len(lists[listname]):
+                connection.sendall(b"*0\r\n")
+            elif stopindex >= len(lists[listname]):
+                pass
+            elif startindex > stopindex:
+                connection.sendall(b"*0\r\n")
+            else:
+                for item in lists[listname]:
+                    item = item.decode()
+                    response += f"${len(item)}\r\n{item}\r\n"
+                connection.sendall(response.encode())
 
             
 
