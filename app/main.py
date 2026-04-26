@@ -100,8 +100,9 @@ def handle_client(connection):
             connection.sendall(response)
 
         elif command == b"LRANGE":
-                
                 listname = command_parts[1]
+                if listname not in lists:
+                    connection.sendall(b"*0\r\n")
                 print(lists[listname])
                 startindex = int(command_parts[2].decode())
                 stopindex = int(command_parts[3].decode())
@@ -114,7 +115,8 @@ def handle_client(connection):
                 elif startindex > stopindex:
                     connection.sendall(b"*0\r\n")
                 else:
-                    pass
+                    for item in lists[listname]:
+                        print(item)
 
 
             
