@@ -112,9 +112,9 @@ def handle_client(connection):
             elif startindex > stopindex:
                 connection.sendall(b"*0\r\n")
             else:
+                response = f"*{stopindex - startindex + 1}\r\n"
                 for item in lists[listname][startindex:stopindex + 1]:
-                    print(item)
-                    response = f"*{stopindex - startindex + 1}\r\n"
+                    print(item)                    
                     item = item.decode()
                     response += f"${len(item)}\r\n{item}\r\n"
                 print(response)
