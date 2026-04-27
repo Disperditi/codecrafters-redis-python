@@ -186,6 +186,7 @@ def handle_client(connection):
             lpop(command_parts, connection)
             
         elif command == b"BLPOP":
+            time.sleep(0.1)
             threading.Thread(
                     target=blpop,
                     args=(command_parts, connection),
