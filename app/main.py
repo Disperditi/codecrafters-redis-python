@@ -83,6 +83,7 @@ def blpop(command_parts, connection):
             except Exception:
                 pass
     removed_item = lists[listname].pop(0)
+    blpoporder.pop(0)
     connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
     
 def handle_client(connection):
@@ -179,8 +180,6 @@ def handle_client(connection):
             lpop(command_parts, connection)
             
         elif command == b"BLPOP":
-            #the sleep is needed otherwise it sometimes glitches
-            time.sleep(0.01)
             threading.Thread(
                     target=blpop,
                     args=(command_parts, connection),
