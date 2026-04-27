@@ -68,6 +68,7 @@ blpoporder = []
 
 def blpop(command_parts, connection):
     print(connection)
+    print("\n")
     
     blpoporder.append(connection)
     print(f"ORDER: {blpoporder[0]}")
