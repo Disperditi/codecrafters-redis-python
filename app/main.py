@@ -69,7 +69,7 @@ blpoporder = []
 def blpop(command_parts, connection):   
     blpoporder.append(connection)
     listname = command_parts[1]
-    sleeptime = int(command_parts[2].decode())    
+    sleeptime = float(command_parts[2].decode())    
     if sleeptime != 0:
         time.sleep(sleeptime)
         connection.sendall(b"*-1\r\n")        
