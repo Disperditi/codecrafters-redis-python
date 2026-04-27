@@ -66,19 +66,13 @@ def lpop(command_parts, connection):
 
 blpoporder = []
 
-def blpop(command_parts, connection):
-    print(connection)
-    print("\n")
-    
+def blpop(command_parts, connection):   
     blpoporder.append(connection)
-    print(f"ORDER: {blpoporder[0]}")
     listname = command_parts[1]
-    sleeptime = int(command_parts[2].decode())
-    
+    sleeptime = int(command_parts[2].decode())    
     if sleeptime != 0:
         time.sleep(sleeptime)
-        connection.sendall(b"*-1\r\n")
-        
+        connection.sendall(b"*-1\r\n")        
     elif sleeptime == 0:
         while True:
             try:
@@ -86,7 +80,6 @@ def blpop(command_parts, connection):
                     break
             except Exception:
                 pass
-
     removed_item = lists[listname].pop(0)
     connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
     return 0
@@ -185,6 +178,7 @@ def handle_client(connection):
             lpop(command_parts, connection)
             
         elif command == b"BLPOP":
+            #the sleep is needed otherwise it sometimes glitches
             time.sleep(0.2)
             threading.Thread(
                     target=blpop,
