@@ -78,6 +78,7 @@ def blpop(command_parts, connection):
                 return 0
         except KeyError:
             connection.sendall(b"*-1\r\n")
+            return 0
     elif sleeptime == 0:
         while True:
             try:
