@@ -69,7 +69,7 @@ def blpop(command_parts, connection):
     sleeptime = int(command_parts[2].decode())
     if sleeptime == 0:
         while lists[listname] == None:
-            time.sleep(1)
+            pass
     removed_item = lists[listname].pop(0)
     connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n{len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
     
@@ -169,12 +169,12 @@ def handle_client(connection):
             connection.sendall(response)
 
         elif command == b"BLPOP":
-            BLPOPTHREAD = threading.Thread(
+            threading.Thread(
                     target=blpop,
                     args=(command_parts, connection),
                     daemon=True,
-                )
-            BLPOPTHREAD.start()
+                ).start()
+            
 
 
     connection.close()
