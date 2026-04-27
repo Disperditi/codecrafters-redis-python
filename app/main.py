@@ -74,6 +74,7 @@ def blpop(command_parts, connection):
     if sleeptime != 0:
         time.sleep(sleeptime)
         connection.sendall(b"*-1\r\n")
+        return 0
     if sleeptime == 0:
         while True:
             try:
