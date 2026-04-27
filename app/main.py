@@ -73,9 +73,12 @@ def blpop(command_parts, connection):
     if sleeptime != 0:
         print("diverso da 0")
         time.sleep(sleeptime)
-        if lists[listname] == None:
-            connection.sendall(b"*-1\r\n")       
-            return 0
+        try:
+            if lists[listname] == None:
+                connection.sendall(b"*-1\r\n")       
+                return 0
+        except KeyError:
+            connection.sendall(b"*-1\r\n")
     elif sleeptime == 0:
         print("Equivale a 0")
         while True:
