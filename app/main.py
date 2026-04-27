@@ -48,10 +48,10 @@ def handledeletekey(sleeptime, type, key):
     except:
         print("Key does not exist already")
 
-def lpop(command_parts):
+def lpop(command_parts, connection):
     listname = command_parts[1]
     if listname not in lists or lists[listname] == []:
-        return b"$-1\r\n"
+        connection.sendall(b"$-1\r\n")
     elif len(command_parts) == 3:
         pops = int(command_parts[2].decode())
         removed_item = lists[listname][0:pops]
@@ -59,15 +59,15 @@ def lpop(command_parts):
         response = f"*{len(removed_item)}\r\n"
         for item in removed_item:
             response += f"${len(item.decode())}\r\n{item.decode()}\r\n"
-            return response.encode()
+            connection.sendall(response.encode())
         else:
             removed_item = lists[listname].pop(0)
-            return f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode()
+            connection.sendall(f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
 
-idkanymoresorry = []
+blpoporder = []
 
 def blpop(command_parts, connection):
-    idkanymoresorry.append(connection)
+    blpoporder.append(connection)
     listname = command_parts[1]
     print(lists)
     print(listname)
@@ -78,7 +78,7 @@ def blpop(command_parts, connection):
         connection.sendall(b"*-1\r\n")
     if sleeptime == 0:
         while True:
-            if lists[listname] != None and idkanymoresorry[0] == connection:
+            if lists[listname] != None and blpoporder[0] == connection:
                 break
             
     removed_item = lists[listname].pop(0)
@@ -176,8 +176,8 @@ def handle_client(connection):
                 connection.sendall(f":{len(lists[listname])}\r\n".encode())
 
         elif command == b"LPOP":
-            response = lpop(command_parts)
-            connection.sendall(response)
+            lpop(command_parts, connection)
+            
 
         elif command == b"BLPOP":
             threading.Thread(
