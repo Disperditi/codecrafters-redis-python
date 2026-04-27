@@ -101,6 +101,7 @@ def handle_client(connection):
         command = command_parts[0].upper() if command_parts[0] else ""
 
         if command == b"TYPE":
+            print(sets)
             try:
                 if isinstance(sets[command_parts[1]], str):
                     connection.sendall(b"+string\r\n")
