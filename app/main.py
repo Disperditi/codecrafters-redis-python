@@ -64,18 +64,21 @@ def lpop(command_parts):
             removed_item = lists[listname].pop(0)
             return f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode()
 
+idkanymoresorry = []
+
 def blpop(command_parts, connection):
-    print(connection)
+    idkanymoresorry.append(connection)
     listname = command_parts[1]
     print(lists)
     print(listname)
     sleeptime = int(command_parts[2].decode())
+    
     if sleeptime != 0:
         time.sleep(sleeptime)
         connection.sendall(b"*-1\r\n")
     if sleeptime == 0:
         while True:
-            if lists[listname] != None:
+            if lists[listname] != None and idkanymoresorry[0] == connection:
                 break
             
     removed_item = lists[listname].pop(0)
