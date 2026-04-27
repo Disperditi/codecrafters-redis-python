@@ -75,7 +75,7 @@ def blpop(command_parts, connection):
                 break
             
     removed_item = lists[listname].pop(0)
-    connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n{len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
+    connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
     
     
 def handle_client(connection):
