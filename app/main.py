@@ -71,7 +71,7 @@ def blpop(command_parts):
         while lists[listname] == None:
             time.sleep(1)
     removed_item = lists[listname].pop(0)
-    return f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n{len(removed_item.decode())}\r\n{removed_item.decode()}\r\n"
+    return f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n{len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode()
     
     
 def handle_client(connection):
