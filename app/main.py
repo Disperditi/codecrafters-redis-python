@@ -66,6 +66,8 @@ def lpop(command_parts):
 
 def blpop(command_parts, connection):
     listname = command_parts[1]
+    print(lists)
+    print(listname)
     sleeptime = int(command_parts[2].decode())
     if sleeptime == 0:
         while True:
