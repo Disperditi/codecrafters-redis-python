@@ -79,7 +79,7 @@ def blpop(command_parts, connection):
             try:
                 if lists[listname] != None and blpoporder[0] == connection:
                     break
-            except KeyError:
+            except Exception:
                 pass
 
     removed_item = lists[listname].pop(0)
@@ -179,7 +179,6 @@ def handle_client(connection):
         elif command == b"LPOP":
             lpop(command_parts, connection)
             
-
         elif command == b"BLPOP":
             threading.Thread(
                     target=blpop,
