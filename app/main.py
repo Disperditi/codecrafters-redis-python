@@ -104,7 +104,7 @@ def handle_client(connection):
             print(sets)
             try:
                 print(command_parts[1])
-                if isinstance(sets[command_parts[1]], str):
+                if command_parts[1] in sets:
                     connection.sendall(b"+string\r\n")
             except KeyError:
                 connection.sendall(b"+none\r\n")
