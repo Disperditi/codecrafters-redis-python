@@ -64,14 +64,14 @@ def lpop(command_parts):
             removed_item = lists[listname].pop(0)
             return f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode()
 
-def blpop(command_parts):
+def blpop(command_parts, connection):
     listname = command_parts[1]
     sleeptime = command_parts[2]
     if sleeptime == 0:
         while lists[listname] == None:
             time.sleep(1)
     removed_item = lists[listname].pop(0)
-    return f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n{len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode()
+    connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n{len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
     
     
 def handle_client(connection):
@@ -171,7 +171,7 @@ def handle_client(connection):
         elif command == b"BLPOP":
             BLPOPTHREAD = threading.Thread(
                     target=blpop,
-                    args=(command_parts),
+                    args=(command_parts, connection),
                     daemon=True,
                 )
             BLPOPTHREAD.start()
