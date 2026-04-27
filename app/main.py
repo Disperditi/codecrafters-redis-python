@@ -100,7 +100,16 @@ def handle_client(connection):
             continue
         command = command_parts[0].upper() if command_parts[0] else ""
 
-        if command == b"PING":
+        if command == b"TYPE":
+            try:
+                if isinstance(sets[command_parts[1]], str):
+                    connection.sendall(b"+string\r\n")
+            except KeyError:
+                connection.sendall(b"+none\r\n")
+            
+
+        #LISTS COMMAND AND THE EASY ONES.
+        elif command == b"PING":
             connection.sendall(b"+PONG\r\n")
 
         elif command == b"ECHO" and len(command_parts) > 1:
