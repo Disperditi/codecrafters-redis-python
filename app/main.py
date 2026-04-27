@@ -59,10 +59,10 @@ def lpop(command_parts, connection):
         response = f"*{len(removed_item)}\r\n"
         for item in removed_item:
             response += f"${len(item.decode())}\r\n{item.decode()}\r\n"
-            connection.sendall(response.encode())
-        else:
-            removed_item = lists[listname].pop(0)
-            connection.sendall(f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
+        connection.sendall(response.encode())
+    else:
+        removed_item = lists[listname].pop(0)
+        connection.sendall(f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
 
 blpoporder = []
 
@@ -81,7 +81,6 @@ def blpop(command_parts, connection):
                     break
             except KeyError:
                 pass
-
 
     removed_item = lists[listname].pop(0)
     connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
