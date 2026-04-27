@@ -171,7 +171,7 @@ def handle_client(connection):
         elif command == b"BLPOP":
             BLPOPTHREAD = threading.Thread(
                     target=blpop,
-                    args=command_parts,
+                    args=(command_parts),
                     daemon=True,
                 )
             BLPOPTHREAD.start()
