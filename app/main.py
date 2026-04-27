@@ -69,8 +69,6 @@ blpoporder = []
 def blpop(command_parts, connection):
     blpoporder.append(connection)
     listname = command_parts[1]
-    print(lists)
-    print(listname)
     sleeptime = int(command_parts[2].decode())
     
     if sleeptime != 0:
@@ -78,12 +76,16 @@ def blpop(command_parts, connection):
         connection.sendall(b"*-1\r\n")
     if sleeptime == 0:
         while True:
-            if lists[listname] != None and blpoporder[0] == connection:
-                break
-            
+            try:
+                if lists[listname] != None and blpoporder[0] == connection:
+                    break
+            except KeyError:
+                pass
+
+
     removed_item = lists[listname].pop(0)
     connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
-    
+    return 0
     
 def handle_client(connection):
     while True:
