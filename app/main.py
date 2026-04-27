@@ -72,7 +72,9 @@ def blpop(command_parts, connection):
     sleeptime = float(command_parts[2].decode())    
     if sleeptime != 0:
         time.sleep(sleeptime)
-        connection.sendall(b"*-1\r\n")        
+        if lists[listname] == None:
+            connection.sendall(b"*-1\r\n")       
+
     elif sleeptime == 0:
         while True:
             try:
