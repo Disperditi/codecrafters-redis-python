@@ -68,8 +68,9 @@ blpoporder = []
 
 def blpop(command_parts, connection):
     print(connection)
-    print(f"ORDER: {blpoporder}")
+    
     blpoporder.append(connection)
+    print(f"ORDER: {blpoporder[0]}")
     listname = command_parts[1]
     sleeptime = int(command_parts[2].decode())
     
