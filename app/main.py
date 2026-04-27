@@ -71,7 +71,6 @@ def blpop(command_parts, connection):
     listname = command_parts[1]
     sleeptime = float(command_parts[2].decode())    
     if sleeptime != 0:
-        print("diverso da 0")
         time.sleep(sleeptime)
         try:
             if lists[listname] == None:
@@ -80,14 +79,12 @@ def blpop(command_parts, connection):
         except KeyError:
             connection.sendall(b"*-1\r\n")
     elif sleeptime == 0:
-        print("Equivale a 0")
         while True:
             try:
                 if lists[listname] != None and blpoporder[0] == connection:
                     break
             except Exception:
                 pass
-    print("VA?")
     removed_item = lists[listname].pop(0)
     blpoporder.pop(0)
     connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
