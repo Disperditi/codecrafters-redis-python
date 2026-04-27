@@ -103,6 +103,7 @@ def handle_client(connection):
         if command == b"TYPE":
             print(sets)
             try:
+                print(command_parts[1])
                 if isinstance(sets[command_parts[1]], str):
                     connection.sendall(b"+string\r\n")
             except KeyError:
