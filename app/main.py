@@ -47,6 +47,31 @@ def handledeletekey(sleeptime, type, key):
         del sets[key]
     except:
         print("Key does not exist already")
+
+def lpop(command_parts):
+    listname = command_parts[1]
+    if listname not in lists or lists[listname] == []:
+        return b"$-1\r\n"
+    elif len(command_parts) == 3:
+        pops = int(command_parts[2].decode())
+        removed_item = lists[listname][0:pops]
+        lists[listname] = lists[listname][pops:]
+        response = f"*{len(removed_item)}\r\n"
+        for item in removed_item:
+            response += f"${len(item.decode())}\r\n{item.decode()}\r\n"
+            return response.encode()
+        else:
+            removed_item = lists[listname].pop(0)
+            return f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode()
+
+def blpop(command_parts):
+    listname = command_parts[1]
+    sleeptime = command_parts[2]
+    if sleeptime == 0:
+        while lists[listname] == None:
+            time.sleep(1)
+    removed_item = lists[listname].pop(0)
+    return f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n{len(removed_item.decode())}\r\n{removed_item.decode()}\r\n"
     
     
 def handle_client(connection):
@@ -140,20 +165,17 @@ def handle_client(connection):
                 connection.sendall(f":{len(lists[listname])}\r\n".encode())
 
         elif command == b"LPOP":
-            listname = command_parts[1]
-            if listname not in lists or lists[listname] == []:
-                connection.sendall(b"$-1\r\n")
-            elif len(command_parts) == 3:
-                pops = int(command_parts[2].decode())
-                removed_item = lists[listname][0:pops]
-                lists[listname] = lists[listname][pops:]
-                response = f"*{len(removed_item)}\r\n"
-                for item in removed_item:
-                    response += f"${len(item.decode())}\r\n{item.decode()}\r\n"
-                connection.sendall(response.encode())
-            else:
-                removed_item = lists[listname].pop(0)
-                connection.sendall(f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
+            response = lpop(command_parts)
+            connection.sendall(response)
+
+        elif command == b"BLPOP":
+            BLPOPTHREAD = threading.Thread(
+                    target=blpop,
+                    args=command_parts,
+                    daemon=True,
+                )
+            BLPOPTHREAD.start()
+
 
     connection.close()
 
