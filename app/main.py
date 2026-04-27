@@ -180,7 +180,7 @@ def handle_client(connection):
             
         elif command == b"BLPOP":
             #the sleep is needed otherwise it sometimes glitches
-            time.sleep(0.2)
+            time.sleep(0.01)
             threading.Thread(
                     target=blpop,
                     args=(command_parts, connection),
