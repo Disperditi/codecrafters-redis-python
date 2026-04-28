@@ -96,7 +96,7 @@ redis_stream = {}
 
 def xadd(command_parts, connection):
     temp = command_parts[2].decode()
-    etime, id = command_parts[2].split("-")
+    etime, id = temp.split("-")
     print(etime, id)
     redis_stream[command_parts[1]] = {command_parts[2]: [{}]}
     for index in range(3, len(command_parts), 2):
