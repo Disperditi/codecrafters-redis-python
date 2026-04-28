@@ -91,13 +91,15 @@ def blpop(command_parts, connection):
     blpoporder.pop(0)
     connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
     
+type = {}
+
 redis_stream = {}
 
 def xadd(command_parts, connection):
+    redis_stream[command_parts[1]] = {command_parts[2]: {}}
     for index in range(3, len(command_parts), 2):
-        print(index)
-        redis_stream[command_parts[1]][command_parts[2]][index] = [index+1]
-
+        redis_stream[command_parts[1]][command_parts[2]][command_parts[index]] = [command_parts[index+1]]
+    print(redis_stream)
 
 
 def handle_client(connection):
