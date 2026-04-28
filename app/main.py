@@ -64,6 +64,7 @@ def lpop(command_parts, connection):
         removed_item = lists[listname].pop(0)
         connection.sendall(f"${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
 
+
 blpoporder = []
 
 def blpop(command_parts, connection):   
@@ -90,6 +91,11 @@ def blpop(command_parts, connection):
     blpoporder.pop(0)
     connection.sendall(f"*2\r\n${len(listname.decode())}\r\n{listname.decode()}\r\n${len(removed_item.decode())}\r\n{removed_item.decode()}\r\n".encode())
     
+redis_stream = {}
+
+def xadd(command_parts, connection):
+    print(command_parts)
+
 def handle_client(connection):
     while True:
         data = connection.recv(1024)
@@ -100,13 +106,17 @@ def handle_client(connection):
             continue
         command = command_parts[0].upper() if command_parts[0] else ""
 
-        if command == b"TYPE":
+
+        if command == b"XADD":
+            xadd(command_parts, connection)
+
+
+        elif command == b"TYPE":
             if command_parts[1] in sets:
                     connection.sendall(b"+string\r\n")
             else:
                 connection.sendall(b"+none\r\n")
             
-
         #LISTS COMMAND AND THE EASY ONES.
         elif command == b"PING":
             connection.sendall(b"+PONG\r\n")
