@@ -111,14 +111,15 @@ def xadd(command_parts, connection):
             return "New time is smaller than the old one"
         if newmillisecondstime == oldmillisecondstime and newsequencenumber <= oldsequencenumber:
             connection.sendall(b"-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n")
-            return "if newmilliseconds and old are equal then the newseq must be greater than the old one"
-        
-        
+            return "if newmilliseconds and old are equal then the newseq must be greater than the old one"                
     finally:
-        redis_stream[command_parts[1]] = [{command_parts[2]: {}}]
-        for index in range(3, len(command_parts), 2):
-            redis_stream[command_parts[1]][0][command_parts[2]][command_parts[index]] = command_parts[index+1]
-        connection.sendall(f"${len(command_parts[2].decode())}\r\n{command_parts[2].decode()}\r\n".encode())
+        if redis_stream[command_parts[1]][0] == None:
+            if newmillisecondstime >= 0 and newsequencenumber >= 0:
+ 
+                redis_stream[command_parts[1]] = [{command_parts[2]: {}}]
+                for index in range(3, len(command_parts), 2):
+                    redis_stream[command_parts[1]][0][command_parts[2]][command_parts[index]] = command_parts[index+1]
+                connection.sendall(f"${len(command_parts[2].decode())}\r\n{command_parts[2].decode()}\r\n".encode())
 
 
 def handle_client(connection):
