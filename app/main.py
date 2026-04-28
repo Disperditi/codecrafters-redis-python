@@ -95,7 +95,7 @@ def blpop(command_parts, connection):
 redis_stream = {}
 
 def xadd(command_parts, connection):
-    oldtime, oldid = redis_stream[command_parts[1]][0][command_parts[2]].decode().split("-")
+    oldtime, oldid = redis_stream[command_parts[1]][0].key().decode().split("-")
     temp = command_parts[2].decode()
     newtime, newid = temp.split("-")
     
