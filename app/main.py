@@ -98,9 +98,11 @@ def xadd(command_parts, connection):
     try:
         temp = command_parts[2].decode()
         newtime, newid = temp.split("-")
+        newtime, newid = int(newtime), int(newid)
         for key in redis_stream[command_parts[1]][0].keys():
             key = key.decode()
             oldtime, oldid = key.split("-")
+            oldtime, oldid = int(oldtime), int(oldid)
             print(oldtime + oldid)
             print(newtime + newid)
 
