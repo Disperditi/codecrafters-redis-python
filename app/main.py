@@ -95,12 +95,13 @@ def blpop(command_parts, connection):
 redis_stream = {}
 
 def xadd(command_parts, connection):
+    oldtime, oldid = redis_stream[command_parts[1]][0][command_parts[2]].decode().split("-")
     temp = command_parts[2].decode()
-    etime, id = temp.split("-")
-    print(etime, id)
-    redis_stream[command_parts[1]] = {command_parts[2]: [{}]}
+    newtime, newid = temp.split("-")
+    
+    redis_stream[command_parts[1]] = [{command_parts[2]: {}}]
     for index in range(3, len(command_parts), 2):
-        redis_stream[command_parts[1]][command_parts[2]][0][command_parts[index]] = command_parts[index+1]
+        redis_stream[command_parts[1]][0][command_parts[2]][command_parts[index]] = command_parts[index+1]
     connection.sendall(f"${len(command_parts[2].decode())}\r\n{command_parts[2].decode()}\r\n".encode())
 
 
