@@ -2,6 +2,7 @@ import socket  # noqa: F401
 import threading
 import time
 
+#The messiest and 100% broken code. Well at least i am doing it 🫠
 
 sets = {}
 lists = {}
@@ -94,9 +95,11 @@ def blpop(command_parts, connection):
 redis_stream = {}
 
 def xadd(command_parts, connection):
-    redis_stream[command_parts[1]] = {command_parts[2]: {}}
+    etime, id = command_parts[2].split("-")
+    print(etime, id)
+    redis_stream[command_parts[1]] = {command_parts[2]: [{}]}
     for index in range(3, len(command_parts), 2):
-        redis_stream[command_parts[1]][command_parts[2]][command_parts[index]] = command_parts[index+1]
+        redis_stream[command_parts[1]][command_parts[2]][0][command_parts[index]] = command_parts[index+1]
     connection.sendall(f"${len(command_parts[2].decode())}\r\n{command_parts[2].decode()}\r\n".encode())
 
 
