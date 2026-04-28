@@ -94,7 +94,8 @@ def blpop(command_parts, connection):
 redis_stream = {}
 
 def xadd(command_parts, connection):
-    for index in range(4, len(command_parts), 2):
+    for index in range(3, len(command_parts), 2):
+        print(index)
         redis_stream[command_parts[1]][command_parts[2]][index] = [index+1]
 
 
