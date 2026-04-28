@@ -95,8 +95,8 @@ def blpop(command_parts, connection):
 redis_stream = {}
 
 def xadd(command_parts, connection):
-    print(command_parts[2])
-    etime, id = command_parts[2].split("-").decode()
+    temp = command_parts[2].decode()
+    etime, id = command_parts[2].split("-")
     print(etime, id)
     redis_stream[command_parts[1]] = {command_parts[2]: [{}]}
     for index in range(3, len(command_parts), 2):
