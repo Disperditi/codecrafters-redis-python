@@ -95,16 +95,20 @@ def blpop(command_parts, connection):
 redis_stream = {}
 
 def xadd(command_parts, connection):
+    temp = command_parts[2].decode()
+    newmillisecondstime, newsequencenumber = temp.split("-")
+    newmillisecondstime, newsequencenumber = int(newmillisecondstime), int(newsequencenumber)
     try:
-        temp = command_parts[2].decode()
-        newtime, newid = temp.split("-")
-        newtime, newid = int(newtime), int(newid)
         for key in redis_stream[command_parts[1]][0].keys():
             key = key.decode()
-            oldtime, oldid = key.split("-")
-            oldtime, oldid = int(oldtime), int(oldid)
-            print(oldtime + oldid)
-            print(newtime + newid)
+            oldmillisecondstime, oldsequencenumber = key.split("-")
+            oldmillisecondstime, oldsequencenumber = int(oldmillisecondstime), int(oldsequencenumber)
+        if newmillisecondstime < oldmillisecondstime:
+            return "New time is smaller than the old one"
+        if newmillisecondstime == oldmillisecondstime and newsequencenumber <= oldsequencenumber:
+            return "if newmilliseconds and old are equal then the newseq must be greater than the old one"
+        if newmillisecondstime == 0 and newsequencenumber == 0:
+            return "0-0 is not accepted"   
 
         
     except KeyError:
