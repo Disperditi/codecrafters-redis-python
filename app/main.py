@@ -103,15 +103,18 @@ def xadd(command_parts, connection):
             key = key.decode()
             oldmillisecondstime, oldsequencenumber = key.split("-")
             oldmillisecondstime, oldsequencenumber = int(oldmillisecondstime), int(oldsequencenumber)
+        if newmillisecondstime == 0 and newsequencenumber == 0:
+            connection.sendall(b"-ERR The ID specified in XADD must be greater than 0-0\r\n")
+            return "0-0 is not accepted"   
         if newmillisecondstime < oldmillisecondstime:
+            connection.sendall(b"-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n")
             return "New time is smaller than the old one"
         if newmillisecondstime == oldmillisecondstime and newsequencenumber <= oldsequencenumber:
+            connection.sendall(b"-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n")
             return "if newmilliseconds and old are equal then the newseq must be greater than the old one"
-        if newmillisecondstime == 0 and newsequencenumber == 0:
-            return "0-0 is not accepted"   
-
         
-    except KeyError:
+        
+    finally:
         redis_stream[command_parts[1]] = [{command_parts[2]: {}}]
         for index in range(3, len(command_parts), 2):
             redis_stream[command_parts[1]][0][command_parts[2]][command_parts[index]] = command_parts[index+1]
